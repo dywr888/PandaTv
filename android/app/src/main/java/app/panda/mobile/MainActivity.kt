@@ -12,6 +12,7 @@ import android.provider.Settings
 import android.view.View
 import android.view.WindowManager
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -223,10 +224,8 @@ class MainActivity : Activity() {
                     view?.evaluateJavascript(lastInsetsCss, null)
                 }
             }
-            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceResponse?) {
-                if (error?.isForMainFrame == true) {
-                    android.util.Log.e("PandaWebView", "main-frame error " + (error?.statusCode) + " " + (request?.url))
-                }
+            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                android.util.Log.e("PandaWebView", "onReceivedError: " + (error?.description ?: "unknown") + " url=" + (request?.url ?: ""))
             }
         }
         webChromeClient = object : WebChromeClient() {
