@@ -83,6 +83,10 @@ android {
     }
 
     packaging {
+        jniLibs {
+            picks += setOf("arm64-v8a")
+            useLegacyPackaging = false
+        }
         resources {
             excludes += setOf(
                 "DebugProbesKt.bin",
