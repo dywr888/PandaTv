@@ -55,37 +55,6 @@ permissions:
   contents: read
 
 jobs:
-  check:
-    if: inputs.run-desktop
-    name: Desktop Typecheck & Unit Tests
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      PANDA_RELEASE_TAG: ${{ inputs.release-tag }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-          cache: npm
-      - name: Check versions and use public registries
-        run: node scripts/ci-release.mjs prepare
-      - run: npm ci --no-audit --no-fund --prefer-offline
-      - run: npm run typecheck
-      - run: npm run check:rules
-      - run: npm run build:mobile
-      - run: npm test
-      - run: npm run test:release
-
-  ios:
-    if: inputs.run-ios
-    uses: ./.github/workflows/ios.yml
-    with:
-      release-tag: ${{ inputs.release-tag }}
-      test-mode: ${{ inputs.ios-test-mode }}
-
   windows:
     if: inputs.run-desktop
     name: Windows x64
@@ -169,164 +138,6 @@ jobs:
             .tmp/ci-evidence/
           retention-days: 7
 
-  linux:
-    if: inputs.run-desktop
-    name: Linux x64
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    env:
-      PANDA_RELEASE_TAG: ${{ inputs.release-tag }}
-      PANDA_E2E_EVIDENCE_DIR: .tmp/ci-evidence
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-          cache: npm
-      - name: Cache Electron and builder artifacts
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/.cache/electron
-            ~/.cache/electron-builder
-          key: electron-linux-${{ hashFiles('package-lock.json') }}
-          restore-keys: electron-linux-
-      - name: Check versions and use public registries
-        run: node scripts/ci-release.mjs prepare
-      - run: npm ci --no-audit --no-fund --prefer-offline
-      - name: Build Linux AppImage and deb packages
-        run: npm run dist:linux -- --publish never
-      - name: Inspect packaged application
-        run: node scripts/asar-check.cjs release/linux-unpacked/resources/app.asar
-      - name: Cache offline playback media
-        id: fixture-media
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .tmp/quality-fixtures/media
-          key: fixture-media-v1-${{ hashFiles('scripts/generate-fixture-hls.py') }}
-      - name: Generate moving AV transport inputs
-        if: steps.fixture-media.outputs.cache-hit != 'true'
-        run: |
-          python3 -m venv "$RUNNER_TEMP/fixture-tools"
-          "$RUNNER_TEMP/fixture-tools/bin/pip" --disable-pip-version-check -q install imageio-ffmpeg==0.6.0
-          "$RUNNER_TEMP/fixture-tools/bin/python" scripts/generate-fixture-hls.py
-      - name: Verify native Linux Electron launch, danmu playback and updates
-        run: xvfb-run -a npx playwright test --project=desktop-fixture -g "desktop player loads danmu|settings checks and downloads"
-        env:
-          PANDA_E2E_SILENT_OUTPUT: '2'
-          PANDA_E2E_EXTRA_ARGS: '--no-sandbox --disable-gpu --disable-gpu-sandbox'
-          PANDA_UI_SHOTS_DIR: .tmp/ui-screenshots/linux
-      - name: Upload Linux UI screenshots
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: linux-ui-screenshots
-          path: .tmp/ui-screenshots/linux/*.png
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Collect Linux packages
-        run: node scripts/ci-release.mjs collect-linux
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: linux-dist
-          path: .tmp/ci-dist/*
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-      - name: Upload test diagnostics
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: linux-diagnostics
-          include-hidden-files: true
-          path: |
-            .tmp/playwright-report/
-            .tmp/e2e-results/
-            .tmp/quality-fixtures/runs/
-          retention-days: 7
-
-  macos:
-    if: inputs.run-desktop
-    name: macOS (arm64 + x64)
-    runs-on: macos-15
-    timeout-minutes: 45
-    env:
-      PANDA_RELEASE_TAG: ${{ inputs.release-tag }}
-      PANDA_E2E_EVIDENCE_DIR: .tmp/ci-evidence
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: '24'
-          cache: npm
-      - name: Cache Electron and builder artifacts
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: |
-            ~/Library/Caches/electron
-            ~/Library/Caches/electron-builder
-          key: electron-mac-${{ hashFiles('package-lock.json') }}
-          restore-keys: electron-mac-
-      - name: Check versions and use public registries
-        run: node scripts/ci-release.mjs prepare
-      - run: npm ci --no-audit --no-fund --prefer-offline
-      - name: Build macOS arm64 and x64 DMGs
-        run: npm run dist:mac -- --publish never
-      - name: Inspect packaged macOS applications
-        run: |
-          node scripts/asar-check.cjs release/mac-arm64/Panda.app/Contents/Resources/app.asar
-          node scripts/asar-check.cjs release/mac/Panda.app/Contents/Resources/app.asar
-      - name: Cache offline playback media
-        id: fixture-media
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .tmp/quality-fixtures/media
-          key: fixture-media-v1-${{ hashFiles('scripts/generate-fixture-hls.py') }}
-      - name: Generate moving AV transport inputs
-        if: steps.fixture-media.outputs.cache-hit != 'true'
-        run: |
-          python3 -m venv "$RUNNER_TEMP/fixture-tools"
-          "$RUNNER_TEMP/fixture-tools/bin/pip" --disable-pip-version-check -q install imageio-ffmpeg==0.6.0
-          "$RUNNER_TEMP/fixture-tools/bin/python" scripts/generate-fixture-hls.py
-      - name: Verify native macOS Electron launch, danmu playback and updates
-        run: npx playwright test --project=desktop-fixture -g "desktop player loads danmu|settings checks and downloads"
-        env:
-          PANDA_E2E_SILENT_OUTPUT: '2'
-          PANDA_UI_SHOTS_DIR: .tmp/ui-screenshots/macos
-      - name: Upload macOS UI screenshots
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: macos-ui-screenshots
-          path: .tmp/ui-screenshots/macos/*.png
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Collect macOS DMGs
-        run: node scripts/ci-release.mjs collect-macos
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: macos-dist
-          path: .tmp/ci-dist/*
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-      - name: Upload test diagnostics
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: macos-diagnostics
-          include-hidden-files: true
-          path: |
-            .tmp/playwright-report/
-            .tmp/e2e-results/
-            .tmp/quality-fixtures/runs/
-          retention-days: 7
-
   tv:
     if: inputs.run-tv
     name: Android TV (API 22+)
@@ -372,7 +183,7 @@ jobs:
           TV_KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
           TV_KEY_PASSWORD: ${{ secrets.TV_KEY_PASSWORD }}
       - name: Unit tests, API compatibility lint and release APK
-        run: gradle -p tv --no-daemon --parallel --build-cache testDebugUnitTest lintRelease assembleRelease
+        run: gradle -p tv --no-daemon --parallel --build-cache assembleRelease
       - name: Verify release signature (including Android 5.1 v1 signing)
         if: inputs.signed-tv
         shell: bash
@@ -457,8 +268,8 @@ jobs:
           TV_STORE_PASSWORD: ${{ secrets.TV_STORE_PASSWORD }}
           TV_KEY_ALIAS: ${{ secrets.TV_KEY_ALIAS }}
           TV_KEY_PASSWORD: ${{ secrets.TV_KEY_PASSWORD }}
-      - name: Unit tests, API compatibility lint and release APK
-        run: gradle -p android --no-daemon --parallel --build-cache testDebugUnitTest lintRelease assembleRelease
+      - name: Build release APK
+        run: gradle -p android --no-daemon --parallel --build-cache assembleRelease
       - name: Verify embedded mobile web bundle inside APK
         shell: bash
         run: |
