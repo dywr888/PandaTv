@@ -37,7 +37,7 @@ class MobileUpdaterTest {
         val sha = MobileUpdater.sha256Hex(payload)
         val valid = UpdateAsset(
             name = "Panda-Android-1.2.2.apk",
-            url = "https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
+            url = "https://github.com/dywr888/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
             size = payload.size.toLong(),
             sha256 = sha,
         )
@@ -54,7 +54,7 @@ class MobileUpdaterTest {
         val sha = MobileUpdater.sha256Hex(payload)
         val asset = UpdateAsset(
             name = "Panda-Android-1.2.2.apk",
-            url = "https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
+            url = "https://github.com/dywr888/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
             size = payload.size.toLong(),
             sha256 = sha,
         )
@@ -123,7 +123,7 @@ class MobileUpdaterTest {
         val sha = MobileUpdater.sha256Hex(payload)
         val asset = UpdateAsset(
             name = "Panda-Android-1.2.2.apk",
-            url = "https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
+            url = "https://github.com/dywr888/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk",
             size = payload.size.toLong(),
             sha256 = sha,
         )
@@ -185,7 +185,7 @@ class MobileUpdaterTest {
             // Install before download returns 409 Conflict
             assertEquals(409, request(server.origin, "POST", "/__panda/update/install", "test-update-token").first)
 
-            val body = """{"name":"Panda-Android-1.2.2.apk","url":"https://github.com/7788dev/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk","size":${payload.size},"sha256":"$sha"}"""
+            val body = """{"name":"Panda-Android-1.2.2.apk","url":"https://github.com/dywr888/PandaTv/releases/download/v1.2.2/Panda-Android-1.2.2.apk","size":${payload.size},"sha256":"$sha"}"""
             val (dlCode, _) = request(server.origin, "POST", "/__panda/update/download", "test-update-token", body)
             assertEquals(200, dlCode)
 
