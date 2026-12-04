@@ -8,10 +8,10 @@
 
 桌面端、iPhone / iPad 与 Android 手机 / 平板共用一套现代 React 界面与多彩实时弹幕引擎，自动适配桌面、平板与手机三种交互形态；Android TV 提供原生遥控大屏体验，支持自定义 TVBox 路线、局域网扫码推送与多网盘账号挂载。收藏记录与观看进度均保存在本地设备。
 
-[![Release](https://img.shields.io/github/v/release/7788dev/PandaTv?style=flat-square&color=2ea44f&label=Release)](https://github.com/7788dev/PandaTv/releases/latest)
-[![License](https://img.shields.io/license/7788dev/PandaTv?style=flat-square&color=blue&label=License)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/dywr888/PandaTv?style=flat-square&color=2ea44f&label=Release)](https://github.com/dywr888/PandaTv/releases/latest)
+[![License](https://img.shields.io/license/dywr888/PandaTv?style=flat-square&color=blue&label=License)](LICENSE)
 [![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20Android%20%7C%20iOS%20%26%20iPadOS%20%7C%20Android%20TV-1f6feb?style=flat-square)](#下载与安装)
-[![CI](https://img.shields.io/github/actions/workflow/status/7788dev/PandaTv/ci.yml?style=flat-square&label=CI)](https://github.com/7788dev/PandaTv/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/dywr888/PandaTv/ci.yml?style=flat-square&label=CI)](https://github.com/dywr888/PandaTv/actions/workflows/ci.yml)
 
 [下载安装](#下载与安装) · [核心特性](#核心特性) · [界面预览](#界面预览) · [支持本项目](#支持本项目) · [从源码构建](#从源码构建) · [免责声明](#免责声明)
 
@@ -36,7 +36,7 @@
 
 ## 下载与安装
 
-前往 [GitHub Releases](https://github.com/7788dev/PandaTv/releases/latest) 的 **Assets** 区域下载对应设备安装包（各端独立维护版本号）：
+前往 [GitHub Releases](https://github.com/dywr888/PandaTv/releases/latest) 的 **Assets** 区域下载对应设备安装包（各端独立维护版本号）：
 
 | 目标平台 | 安装包命名格式 | 安装说明 |
 | :--- | :--- | :--- |
@@ -52,7 +52,7 @@
 > [!TIP]
 > - **完整性校验**：发布页同步提供 `SHA256SUMS.txt` 校验文件，下载后可核对每个安装包的 SHA-256 摘要。
 > - **应用内更新**：在 **设置 → 关于 → 检查更新** 中可直接拉取新版；Windows 自动退出并启动覆盖安装，Linux AppImage 支持原地替换重启，`.deb` / `.dmg` 与 Android TV 在校验完成后直接调起系统安装流程，手机与平板端可一键直达最新 Release 下载页。
-> - **开发预览版**：可从最新通过的 [CI 构建记录](https://github.com/7788dev/PandaTv/actions/workflows/ci.yml) 的 **Artifacts** 下载各端测试构建。
+> - **开发预览版**：可从最新通过的 [CI 构建记录](https://github.com/dywr888/PandaTv/actions/workflows/ci.yml) 的 **Artifacts** 下载各端测试构建。
 
 ---
 
@@ -207,7 +207,7 @@ cd tv
 1. **纯开源播放器框架定位**：本项目由作者独立开源开发，本质上仅为一款**跨平台影音播放器应用框架（播放器外壳与界面交互工程）**，专注于多端界面渲染、解码调度、弹幕引擎与本地记录管理等客户端技术实现。
 2. **第三方接口来源声明**：项目中涉及、对接或默认配置的全部第三方数据接口、检索服务、弹幕接口及播放线路，**均收集整理自互联网公开资源，与本项目作者无任何从属、合作、授权、维护或利益关系**。接口的可用性、内容合法性与后续变更均由对应第三方服务方自行承担责任。
 3. **不托管任何媒体内容**：本项目及作者**不搭建、不运维任何视频或资源服务器**，不存储、不缓存、不上传、不分发任何受版权保护的影视文件、海报素材或流媒体数据。
-4. **合规使用与版权处理**：本项目仅面向开发者与技术爱好者用于编程学习、跨平台客户端架构研究及个人技术交流，**严禁将本项目用于任何商业用途、盈利性分发或违反所在国家/地区法律法规的场景**。如任何版权方或权利人认为本项目引用的公开接口涉及权益争议，请通过 [GitHub Issues](https://github.com/7788dev/PandaTv/issues) 提供书面说明，项目维护者将在核实后第一时间移除相关接口引用。
+4. **合规使用与版权处理**：本项目仅面向开发者与技术爱好者用于编程学习、跨平台客户端架构研究及个人技术交流，**严禁将本项目用于任何商业用途、盈利性分发或违反所在国家/地区法律法规的场景**。如任何版权方或权利人认为本项目引用的公开接口涉及权益争议，请通过 [GitHub Issues](https://github.com/dywr888/PandaTv/issues) 提供书面说明，项目维护者将在核实后第一时间移除相关接口引用。
 
 ---
 

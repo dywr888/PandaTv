@@ -174,10 +174,10 @@ class HomeAndUpdatesTest {
     }
 
     @Test fun updateUsesTheSignedTvAssetFromPublishedStableReleases() {
-        val origin = "https://github.com/7788dev/PandaTv/releases/download/v3.0.1/"
+        val origin = "https://github.com/dywr888/PandaTv/releases/download/v3.0.1/"
         val digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         fun release(name: String, draft: Boolean = false, pre: Boolean = false, url: String = origin + name) = mapOf("draft" to draft,
-            "prerelease" to pre, "html_url" to "https://github.com/7788dev/PandaTv/releases/tag/v3.0.1",
+            "prerelease" to pre, "html_url" to "https://github.com/dywr888/PandaTv/releases/tag/v3.0.1",
             "tag_name" to "v3.0.1", "assets" to listOf(mapOf("state" to "uploaded", "name" to name, "size" to 5000,
                 "browser_download_url" to url, "digest" to "sha256:$digest")))
         val rows = listOf(release("Panda-3.0.1-Setup.exe"), release("Panda-TV-5.0.0.apk", draft = true),
@@ -194,7 +194,7 @@ class HomeAndUpdatesTest {
 
     @Test fun updateRetriesUnverifiedAndUnavailableMirrorsBeforeSavingTheOfficialApk() = runBlocking {
         val name = "Panda-TV-1.0.15.apk"
-        val origin = "https://github.com/7788dev/PandaTv/releases/download/v1.1.5/$name"
+        val origin = "https://github.com/dywr888/PandaTv/releases/download/v1.1.5/$name"
         val digest = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
         val directory = temporaryFolder.newFolder()
         val calls = mutableListOf<String>()

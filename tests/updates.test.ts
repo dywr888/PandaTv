@@ -17,7 +17,7 @@ const release = (...assets: ReturnType<typeof asset>[]) => ({ draft: false, prer
 const content = Buffer.from('Panda release fixture')
 const sha256 = createHash('sha256').update(content).digest('hex')
 const name = 'Panda-1.2.0-Setup.exe'
-const origin = `https://github.com/7788dev/PandaTv/releases/download/v1.2.0/${name}`
+const origin = `https://github.com/dywr888/PandaTv/releases/download/v1.2.0/${name}`
 const verified = { name, url: origin, size: content.length, sha256 }
 const stream = (url: string, data: Buffer) => {
   const response = Object.assign(Readable.from([data]), { statusCode: 200, headers: { 'content-length': String(data.length) } })
@@ -144,9 +144,9 @@ it('selects platform-specific macOS and Linux release assets', async () => {
   expect(matchDesktopAssetVersion('Panda-1.3.0-linux-amd64.deb', 'linux', 'x64')).toEqual({ version: '1.3.0', priority: 1 })
 
   const macName = 'Panda-1.3.0-mac-arm64.dmg'
-  const macUrl = `https://github.com/7788dev/PandaTv/releases/download/v1.3.0/${macName}`
+  const macUrl = `https://github.com/dywr888/PandaTv/releases/download/v1.3.0/${macName}`
   const linuxName = 'Panda-1.3.0-linux-x86_64.AppImage'
-  const linuxUrl = `https://github.com/7788dev/PandaTv/releases/download/v1.3.0/${linuxName}`
+  const linuxUrl = `https://github.com/dywr888/PandaTv/releases/download/v1.3.0/${linuxName}`
   const releaseEntry = {
     draft: false,
     prerelease: false,
@@ -161,7 +161,7 @@ it('selects platform-specific macOS and Linux release assets', async () => {
   await expect(checkUpdate('1.2.0', '', 'linux', 'x64', false)).resolves.toMatchObject({ status: 'available', version: '1.3.0', canDownload: true, asset: { name: linuxName } })
 
   const debName = 'Panda-1.3.0-linux-amd64.deb'
-  const debUrl = `https://github.com/7788dev/PandaTv/releases/download/v1.3.0/${debName}`
+  const debUrl = `https://github.com/dywr888/PandaTv/releases/download/v1.3.0/${debName}`
   const linuxBoth = {
     ...releaseEntry,
     assets: [
@@ -180,7 +180,7 @@ it('replaces a writable Linux AppImage in place and launches .deb packages direc
     const appImageName = 'Panda-1.3.0-linux-x86_64.AppImage'
     const appImageAsset = {
       name: appImageName,
-      url: `https://github.com/7788dev/PandaTv/releases/download/v1.3.0/${appImageName}`,
+      url: `https://github.com/dywr888/PandaTv/releases/download/v1.3.0/${appImageName}`,
       size: content.length,
       sha256,
     }
@@ -200,7 +200,7 @@ it('replaces a writable Linux AppImage in place and launches .deb packages direc
     const debName = 'Panda-1.3.0-linux-amd64.deb'
     const debAsset = {
       name: debName,
-      url: `https://github.com/7788dev/PandaTv/releases/download/v1.3.0/${debName}`,
+      url: `https://github.com/dywr888/PandaTv/releases/download/v1.3.0/${debName}`,
       size: content.length,
       sha256,
     }

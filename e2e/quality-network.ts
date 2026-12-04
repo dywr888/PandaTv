@@ -16,7 +16,7 @@ const installerNames = [
   `Panda-${installerVersion}-linux-amd64.deb`,
 ]
 const installerUrls = new Map(installerNames.map(name => [
-  `https://github.com/7788dev/PandaTv/releases/download/v${installerVersion}/${name}`,
+  `https://github.com/dywr888/PandaTv/releases/download/v${installerVersion}/${name}`,
   name,
 ]))
 export function card(id: number, type = 'movie', genre = '剧情') {
@@ -45,7 +45,7 @@ export async function qualityNetwork() {
     const record: NetworkCall = { host, path: url.pathname, q: url.searchParams.get('q') ?? url.searchParams.get('wd') ?? undefined,
       start: url.searchParams.get('start') ?? undefined, range: req.headers.range, status: 200 }
     calls.push(record)
-    if (host === 'api.github.com' && url.pathname === '/repos/7788dev/PandaTv/releases') {
+    if (host === 'api.github.com' && url.pathname === '/repos/dywr888/PandaTv/releases') {
       const digest = `sha256:${createHash('sha256').update(installer).digest('hex')}`
       json(res, [{ draft: false, prerelease: false, tag_name: `v${installerVersion}`, assets: [
         { name: 'Panda-TV-8.0.0.apk', state: 'uploaded', size: 100 },
@@ -53,7 +53,7 @@ export async function qualityNetwork() {
           name,
           state: 'uploaded',
           size: installer.length,
-          browser_download_url: `https://github.com/7788dev/PandaTv/releases/download/v${installerVersion}/${name}`,
+          browser_download_url: `https://github.com/dywr888/PandaTv/releases/download/v${installerVersion}/${name}`,
           digest,
         })),
       ] }])

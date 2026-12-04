@@ -10,8 +10,8 @@ import { extra } from '../copy.extra'
 import { list, row } from './data/normalize'
 import { getText, openPublic, validatePublicUrl } from './playback/network'
 
-export const RELEASE_PAGE = 'https://github.com/7788dev/PandaTv/releases'
-const RELEASES_API = 'https://api.github.com/repos/7788dev/PandaTv/releases'
+export const RELEASE_PAGE = 'https://github.com/dywr888/PandaTv/releases'
+const RELEASES_API = 'https://api.github.com/repos/dywr888/PandaTv/releases'
 const DOWNLOAD_PREFIXES = ['https://ghfast.top/', 'https://gh-proxy.com/', '']
 const PAGE_SIZE = 30
 const releaseTag = /^[a-z0-9][a-z0-9._-]{0,127}$/i
