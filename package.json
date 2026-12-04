@@ -1,8 +1,8 @@
 {
   "name": "panda-desktop",
-  "version": "1.2.2",
+  "version": "1.3.2",
   "private": true,
-  "description": "Panda 影视桌面应用",
+  "description": "Panda \u5f71\u89c6\u684c\u9762\u5e94\u7528",
   "author": "Panda",
   "main": "out/main/index.js",
   "engines": {
@@ -93,7 +93,7 @@
       "desktop": {
         "entry": {
           "Name": "Panda",
-          "Comment": "Panda 影视桌面应用",
+          "Comment": "Panda \u5f71\u89c6\u684c\u9762\u5e94\u7528",
           "Categories": "AudioVideo;Video;",
           "StartupWMClass": "Panda"
         }
