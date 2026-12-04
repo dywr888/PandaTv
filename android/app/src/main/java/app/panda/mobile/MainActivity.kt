@@ -13,6 +13,7 @@ import android.view.View
 import android.view.WindowManager
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -135,6 +136,12 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations && pendingInstallApk == null) {
+            proxyServer?.stop()
+        }
+    }
     override fun onDestroy() {
         pendingInstallApk = null
         proxyServer?.stop()
@@ -214,6 +221,11 @@ class MainActivity : Activity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 if (lastInsetsCss.isNotEmpty()) {
                     view?.evaluateJavascript(lastInsetsCss, null)
+                }
+            }
+            override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceResponse?) {
+                if (error?.isForMainFrame == true) {
+                    android.util.Log.e("PandaWebView", "main-frame error " + (error?.statusCode) + " " + (request?.url))
                 }
             }
         }
