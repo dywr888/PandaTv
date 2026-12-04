@@ -47,8 +47,9 @@ class LocalProxyServer(
     private val workers: ExecutorService = java.util.concurrent.ThreadPoolExecutor(
         4, 16, 60, java.util.concurrent.TimeUnit.SECONDS,
         java.util.concurrent.LinkedBlockingQueue(64),
+        { r -> Thread(r, "panda-proxy-worker").apply { isDaemon = true } },
         java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy()
-    ) { r -> Thread(r, "panda-proxy-worker").apply { isDaemon = true } }
+    )
 
     private val playlistLock = Any()
     private val playlists = object : LinkedHashMap<String, String>(32, 0.75f, true) {
