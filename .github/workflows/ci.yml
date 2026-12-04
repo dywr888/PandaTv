@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       run-desktop:
-        description: Build and verify Windows, Linux, and macOS desktop packages
+        description: Build and verify the Windows desktop package
         type: boolean
         default: true
       run-tv:
@@ -16,10 +16,6 @@ on:
         default: true
       run-android:
         description: Build and verify Android Phone & Tablet APK
-        type: boolean
-        default: true
-      run-ios:
-        description: Build and verify Universal iOS & iPadOS IPA and unit tests
         type: boolean
         default: true
       signed-tv:
@@ -47,7 +43,6 @@ jobs:
       desktop: ${{ steps.filter.outputs.desktop }}
       tv: ${{ steps.filter.outputs.tv }}
       android: ${{ steps.filter.outputs.android }}
-      ios: ${{ steps.filter.outputs.ios }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name != 'workflow_dispatch'
@@ -62,7 +57,6 @@ jobs:
             echo "desktop=${{ inputs.run-desktop }}" >> "$GITHUB_OUTPUT"
             echo "tv=${{ inputs.run-tv }}" >> "$GITHUB_OUTPUT"
             echo "android=${{ inputs.run-android }}" >> "$GITHUB_OUTPUT"
-            echo "ios=${{ inputs.run-ios }}" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -79,7 +73,6 @@ jobs:
           desktop=false
           tv=false
           android=false
-          ios=false
 
           if [[ -z "$CHANGED" ]]; then
             desktop=true
@@ -95,15 +88,11 @@ jobs:
             if echo "$CHANGED" | grep -qE '^(android/|src/(mobile|renderer|shared|copy|main/(data|playback|danmu))/|resources/(play-sources\.json|rule-calibration\.json|search-)|vite\.mobile\.config\.ts|package(-lock)?\.json|tsconfig\.json|scripts/ci-release|\.github/workflows/(ci|build)\.yml)'; then
               android=true
             fi
-            if echo "$CHANGED" | grep -qE '^(ios/|src/(mobile|renderer|shared|copy|main/(data|playback|danmu))/|resources/(play-sources\.json|rule-calibration\.json|search-)|vite\.mobile\.config\.ts|package(-lock)?\.json|tsconfig\.json|scripts/ci-release|\.github/workflows/(ci|build|ios)\.yml)'; then
-              ios=true
-            fi
           fi
 
           echo "desktop=$desktop" >> "$GITHUB_OUTPUT"
           echo "tv=$tv" >> "$GITHUB_OUTPUT"
           echo "android=$android" >> "$GITHUB_OUTPUT"
-          echo "ios=$ios" >> "$GITHUB_OUTPUT"
 
   build:
     needs: changes
@@ -112,7 +101,6 @@ jobs:
       run-desktop: ${{ needs.changes.outputs.desktop == 'true' }}
       run-tv: ${{ needs.changes.outputs.tv == 'true' }}
       run-android: ${{ needs.changes.outputs.android == 'true' }}
-      run-ios: false
       signed-tv: ${{ github.event_name == 'workflow_dispatch' && inputs.signed-tv }}
       signed-android: ${{ github.event_name == 'workflow_dispatch' && inputs.signed-android }}
     secrets:

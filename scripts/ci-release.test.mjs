@@ -93,35 +93,31 @@ test('unsigned CI APKs cannot pass the release artifact gate', t => {
   assert.throws(() => checksums(directory, values), /signed TV APK/);
 });
 
-test('release requires all eight nonempty packages and hashes the exact bytes', t => {
+test('release requires exactly the three slim nonempty packages and hashes the exact bytes', t => {
   const directory = temporary(t);
   const values = { desktop_version: '1.2.3', tv_version: '4.5.6', android_version: '2.3.4', ios_version: '7.8.9' };
   const names = packageNames(values);
-  const [windows, linuxAppImage, linuxDeb, macArm64, macX64, tv, android, ios] = names;
-  assert.equal(android, 'Panda-Android-2.3.4.apk');
-  assert.equal(ios, 'Panda-iOS-7.8.9-unsigned.ipa');
-  assert.equal(linuxAppImage, 'Panda-1.2.3-linux-x86_64.AppImage');
-  assert.equal(linuxDeb, 'Panda-1.2.3-linux-amd64.deb');
-  assert.equal(macArm64, 'Panda-1.2.3-mac-arm64.dmg');
-  assert.equal(macX64, 'Panda-1.2.3-mac-x64.dmg');
-  for (const name of [windows, linuxAppImage, linuxDeb, macArm64, macX64, tv, android]) writeFileSync(join(directory, name), 'abc');
-  assert.throws(() => checksums(directory, values), /unsigned iOS IPA/);
-  const wrongIos = join(directory, 'Panda-iOS-7.8.8-unsigned.ipa');
-  writeFileSync(wrongIos, 'hello');
-  assert.throws(() => checksums(directory, values), /unsigned iOS IPA/);
-  rmSync(wrongIos);
-  writeFileSync(join(directory, ios), '');
-  assert.throws(() => checksums(directory, values), { message: `Empty release artifact: ${ios}` });
-  writeFileSync(join(directory, ios), 'hello');
+  const [windows, tv, android] = names;
+  assert.deepEqual(names, ['Panda-1.2.3-Setup.exe', 'Panda-TV-4.5.6.apk', 'Panda-Android-2.3.4.apk']);
+  writeFileSync(join(directory, windows), 'abc');
+  writeFileSync(join(directory, tv), 'abc');
+  assert.throws(() => checksums(directory, values), /signed Android APK/);
+  // Legacy Linux/macOS/iOS artifacts must no longer be part of a valid release.
+  const legacy = join(directory, 'Panda-1.2.3-linux-x86_64.AppImage');
+  writeFileSync(legacy, 'abc');
+  writeFileSync(join(directory, android), 'abc');
+  assert.throws(() => checksums(directory, values), /signed Android APK/);
+  rmSync(legacy);
+  writeFileSync(join(directory, android), '');
+  assert.throws(() => checksums(directory, values), { message: `Empty release artifact: ${android}` });
+  writeFileSync(join(directory, android), 'hello');
   writeFileSync(join(directory, tv), '');
   assert.throws(() => checksums(directory, values), { message: `Empty release artifact: ${tv}` });
   writeFileSync(join(directory, tv), 'abc');
   const output = checksums(directory, values);
   assert.ok(output.includes(`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  ${windows}\n`));
-  assert.ok(output.includes(`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  ${linuxAppImage}\n`));
-  assert.ok(output.includes(`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  ${macArm64}\n`));
-  assert.ok(output.includes(`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  ${android}\n`));
-  assert.ok(output.includes(`2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  ${ios}\n`));
+  assert.ok(output.includes(`ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad  ${tv}\n`));
+  assert.ok(output.includes(`2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824  ${android}\n`));
   assert.equal(readFileSync(join(directory, 'SHA256SUMS.txt'), 'utf8'), output);
   assert.equal(checksums(directory, values), output);
 });

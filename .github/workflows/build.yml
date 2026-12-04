@@ -16,13 +16,6 @@ on:
       run-android:
         type: boolean
         default: true
-      run-ios:
-        type: boolean
-        default: false
-      ios-test-mode:
-        description: "iOS test scope: 'unit' (default) or 'none'"
-        type: string
-        default: 'unit'
       test-profile:
         description: "Desktop verification profile: 'ci' (full Windows E2E) or 'release' (fast packaging smoke E2E)"
         type: string
@@ -194,7 +187,7 @@ jobs:
           cat .tmp/apk-signature.txt
           grep -F 'Verified using v1 scheme (JAR signing): true' .tmp/apk-signature.txt
           grep -F 'Verified using v2 scheme (APK Signature Scheme v2): true' .tmp/apk-signature.txt
-          grep -Fi 'certificate SHA-256 digest: d49e8eaee47712b2dac54444ef627d53fd2bf302ddc67ecdcbd3d8d695073fcd' .tmp/apk-signature.txt
+          grep -Fi 'certificate SHA-256 digest: a224b0de040b13038d497df8d63fc5f36ed84b90acd7eeee7769686945623aa2' .tmp/apk-signature.txt
       - name: Collect TV APK
         run: node scripts/ci-release.mjs collect-tv
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
