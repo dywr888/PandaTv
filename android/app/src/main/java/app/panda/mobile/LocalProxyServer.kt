@@ -44,7 +44,11 @@ class LocalProxyServer(
     private val running = AtomicBoolean(false)
     private var serverSocket: ServerSocket? = null
     private var acceptThread: Thread? = null
-    private val workers: ExecutorService = Executors.newCachedThreadPool()
+    private val workers: ExecutorService = java.util.concurrent.ThreadPoolExecutor(
+        4, 16, 60, java.util.concurrent.TimeUnit.SECONDS,
+        java.util.concurrent.LinkedBlockingQueue(64),
+        java.util.concurrent.ThreadPoolExecutor.CallerRunsPolicy()
+    ) { r -> Thread(r, "panda-proxy-worker").apply { isDaemon = true } }
 
     private val playlistLock = Any()
     private val playlists = object : LinkedHashMap<String, String>(32, 0.75f, true) {
@@ -53,7 +57,7 @@ class LocalProxyServer(
 
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
         .followRedirects(true)
         .followSslRedirects(true)
@@ -472,10 +476,16 @@ class LocalProxyServer(
                     resp.header("Content-Range")?.let { put("Content-Range", it) }
                     put("Cache-Control", "no-store")
                 }
-                if (body != null && contentLength >= 0L) {
-                    writeStreamingResponse(output, resp.code, headers, contentLength, body.byteStream())
+                if (body != null) {
+                    if (contentLength >= 0L) {
+                        writeStreamingResponse(output, resp.code, headers, contentLength, body.byteStream())
+                    } else {
+                        headers.remove("Content-Length")
+                        headers["Transfer-Encoding"] = "chunked"
+                        writeStreamingResponse(output, resp.code, headers, 0L, body.byteStream())
+                    }
                 } else {
-                    writeResponse(output, resp.code, headers, body?.bytes() ?: ByteArray(0))
+                    writeResponse(output, resp.code, headers, ByteArray(0))
                 }
             }
         } catch (_: Exception) {
