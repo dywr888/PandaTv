@@ -13,10 +13,6 @@ on:
         description: Force rebuilding and signing the Android Mobile APK even if mobile sources did not change since the last release
         type: boolean
         default: false
-      rebuild-ios:
-        description: Force rebuilding and unit-testing the Universal iOS/iPadOS IPA even if iOS/mobile sources did not change since the last release
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -32,11 +28,9 @@ jobs:
     outputs:
       run-tv: ${{ steps.scope.outputs.run_tv }}
       run-android: ${{ steps.scope.outputs.run_android }}
-      run-ios: ${{ steps.scope.outputs.run_ios }}
       reuse-tag: ${{ steps.scope.outputs.reuse_tag }}
       tv-asset: ${{ steps.scope.outputs.tv_asset }}
       android-asset: ${{ steps.scope.outputs.android_asset }}
-      ios-asset: ${{ steps.scope.outputs.ios_asset }}
     steps:
       - name: Require an existing version tag
         env:
