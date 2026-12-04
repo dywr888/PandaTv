@@ -20,8 +20,11 @@ android {
         applicationId = "app.panda.mobile"
         minSdk = 24
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.3.2"
+        versionCode = 4
+        versionName = "1.4.2"
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
     }
 
     androidResources {
@@ -84,7 +87,6 @@ android {
 
     packaging {
         jniLibs {
-            picks += setOf("arm64-v8a")
             useLegacyPackaging = false
         }
         resources {
@@ -102,9 +104,9 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = false
-        unitTests.all {
-            testLogging {
-                events("failed", "error", "standardOut", "standardError")
+        unitTests.all { test ->
+            test.testLogging {
+                events("failed", "standard_out", "standard_error")
                 exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
                 showExceptions = true
                 showCauses = true
