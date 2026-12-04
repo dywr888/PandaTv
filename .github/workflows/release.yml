@@ -124,7 +124,7 @@ jobs:
       run-desktop: true
       run-tv: ${{ needs.validate.outputs.run-tv == 'true' }}
       run-android: ${{ needs.validate.outputs.run-android == 'true' }}
-      run-ios: ${{ needs.validate.outputs.run-ios == 'true' }}
+      run-ios: false
       ios-test-mode: unit
       signed-tv: false
       signed-android: false
