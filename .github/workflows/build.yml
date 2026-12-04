@@ -462,7 +462,9 @@ jobs:
       - name: Verify embedded mobile web bundle inside APK
         shell: bash
         run: |
-          apk="android/app/build/outputs/apk/release/$([ "$PANDA_SIGNED_ANDROID" = "true" ] && echo app-release.apk || echo app-release-unsigned.apk)"
+          dir="android/app/build/outputs/apk/release"
+          apk="$dir/app-release.apk"
+          [ -f "$apk" ] || apk="$dir/app-release-unsigned.apk"
           test -f "$apk"
           unzip -l "$apk" | grep -F 'assets/web/index.html'
           unzip -l "$apk" | grep -F 'assets/web/resources/play-sources.json'
