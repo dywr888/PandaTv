@@ -160,7 +160,7 @@ class MainActivity : Activity() {
             return
         }
         webView.evaluateJavascript(
-            "(function(){if(typeof window.__pandaHandleBack==='function'&&window.__pandaHandleBack()==='handled')return 'handled';var h=location.hash||'';if(h&&h!=='#/'&&h!=='#'){history.back();return 'back';}return 'exit';})()",
+            "(function(){if(typeof window.__pandaHandleBack==='function'&&window.__pandaHandleBack()==='handled')return 'handled';try{var fs=document.fullscreenElement||document.webkitFullscreenElement||document.mozFullScreenElement||document.msFullscreenElement;if(fs){if(document.exitFullscreen)document.exitFullscreen();else if(document.webkitExitFullscreen)document.webkitExitFullscreen();return 'handled';}var st=history.state;var idx=(st&&typeof st.pandaIndex==='number')?st.pandaIndex:0;if(idx>0||history.length>1){history.back();return 'back';}return 'exit';}catch(e){return 'exit';}})()",
         ) { result ->
             if (result != "\"handled\"" && result != "\"back\"") {
                 finish()
