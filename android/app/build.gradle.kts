@@ -55,8 +55,16 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            if (keystorePropsFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
+            // Fall back to debug signing when no release keystore is configured
+            // (e.g. CI without keystore secrets), so the build always produces an
+            // installable APK. When keystore.properties is present with a valid
+            // storeFile, the release signing config is used instead.
+            val hasReleaseKeystore = keystorePropsFile.exists() &&
+                !keystoreProps.getProperty("storeFile").isNullOrBlank()
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
             }
         }
     }
