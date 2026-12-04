@@ -126,8 +126,8 @@ jobs:
       run-android: ${{ needs.validate.outputs.run-android == 'true' }}
       run-ios: ${{ needs.validate.outputs.run-ios == 'true' }}
       ios-test-mode: unit
-      signed-tv: true
-      signed-android: true
+      signed-tv: false
+      signed-android: false
     secrets:
       TV_KEYSTORE_BASE64: ${{ secrets.TV_KEYSTORE_BASE64 }}
       TV_STORE_PASSWORD: ${{ secrets.TV_STORE_PASSWORD }}
