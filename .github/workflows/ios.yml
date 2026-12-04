@@ -20,22 +20,7 @@ on:
         options:
           - unit
           - none
-  push:
-    branches-ignore: [master]
-    paths:
-      - 'ios/**'
-      - 'src/mobile/**'
-      - 'src/renderer/**'
-      - 'src/shared/**'
-      - 'src/copy*.ts'
-      - 'src/main/data/**'
-      - 'src/main/playback/**'
-      - 'src/main/danmu/**'
-      - 'vite.mobile.config.ts'
-      - 'resources/play-sources.json'
-      - 'resources/rule-calibration.json'
-      - 'resources/search-*'
-      - '.github/workflows/ios.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read
