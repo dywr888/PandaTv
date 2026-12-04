@@ -112,7 +112,7 @@ jobs:
       run-desktop: ${{ needs.changes.outputs.desktop == 'true' }}
       run-tv: ${{ needs.changes.outputs.tv == 'true' }}
       run-android: ${{ needs.changes.outputs.android == 'true' }}
-      run-ios: ${{ needs.changes.outputs.ios == 'true' }}
+      run-ios: false
       signed-tv: ${{ github.event_name == 'workflow_dispatch' && inputs.signed-tv }}
       signed-android: ${{ github.event_name == 'workflow_dispatch' && inputs.signed-android }}
     secrets:
