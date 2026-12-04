@@ -640,9 +640,11 @@ class LocalProxyServer(
         }
         sb.append("Content-Length: ").append(body.size).append("\r\n")
         sb.append("Connection: close\r\n\r\n")
-        output.write(sb.toString().toByteArray(StandardCharsets.UTF_8))
-        if (body.isNotEmpty()) output.write(body)
-        output.flush()
+        try {
+            output.write(sb.toString().toByteArray(StandardCharsets.UTF_8))
+            if (body.isNotEmpty()) output.write(body)
+            output.flush()
+        } catch (_: java.io.IOException) { /* client disconnected (seek/abort); silent */ }
     }
 
     private fun writeStreamingResponse(
@@ -659,14 +661,16 @@ class LocalProxyServer(
         }
         sb.append("Content-Length: ").append(contentLength).append("\r\n")
         sb.append("Connection: close\r\n\r\n")
-        output.write(sb.toString().toByteArray(StandardCharsets.UTF_8))
-        val buffer = ByteArray(16_384)
-        while (true) {
-            val n = stream.read(buffer)
-            if (n <= 0) break
-            output.write(buffer, 0, n)
-        }
-        output.flush()
+        try {
+            output.write(sb.toString().toByteArray(StandardCharsets.UTF_8))
+            val buffer = ByteArray(16_384)
+            while (true) {
+                val n = stream.read(buffer)
+                if (n <= 0) break
+                output.write(buffer, 0, n)
+            }
+            output.flush()
+        } catch (_: java.io.IOException) { /* client disconnected (seek/abort); silent */ }
     }
 
     companion object {
