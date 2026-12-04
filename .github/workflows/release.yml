@@ -173,19 +173,13 @@ jobs:
         with:
           name: android-dist
           path: .tmp/ci-dist
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: needs.validate.outputs.run-ios == 'true'
-        with:
-      - name: Reuse and verify unchanged platform packages from previous release
-        if: needs.validate.outputs.run-tv != 'true' || needs.validate.outputs.run-android != 'true' || needs.validate.outputs.run-ios != 'true'
+
         env:
           REUSE_TAG: ${{ needs.validate.outputs.reuse-tag }}
           RUN_TV: ${{ needs.validate.outputs.run-tv }}
           RUN_ANDROID: ${{ needs.validate.outputs.run-android }}
-          RUN_IOS: ${{ needs.validate.outputs.run-ios }}
           TV_NAME: ${{ needs.validate.outputs.tv-asset }}
           ANDROID_NAME: ${{ needs.validate.outputs.android-asset }}
-          IPA_NAME: ${{ needs.validate.outputs.ios-asset }}
         run: |
           mkdir -p .tmp/ci-reuse
           gh release download "$REUSE_TAG" -p "SHA256SUMS.txt" -D .tmp/ci-reuse
@@ -205,9 +199,6 @@ jobs:
           fi
           if [[ "$RUN_ANDROID" != "true" ]]; then
             reuse_one "$ANDROID_NAME"
-          fi
-          if [[ "$RUN_IOS" != "true" ]]; then
-            reuse_one "$IPA_NAME"
           fi
       - name: Verify all packages and create SHA256SUMS
         run: node scripts/ci-release.mjs checksums
